@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WISE Owl Coaching Quality Report — May 11–24, 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --blue: #0066FF;
+    --blue-dark: #0047CC;
+    --blue-light: #E8F0FF;
+    --green: #00C389;
+    --green-light: #E6FAF4;
+    --orange: #FF8C00;
+    --orange-light: #FFF3E0;
+    --red: #E5263A;
+    --red-light: #FFECEE;
+    --purple: #7C3AED;
+    --purple-light: #F3EEFF;
+    --gray-50: #F8F9FB;
+    --gray-100: #F0F2F5;
+    --gray-200: #E2E6EC;
+    --gray-400: #9AA3B2;
+    --gray-600: #5A6478;
+    --gray-800: #1E2330;
+    --white: #FFFFFF;
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--gray-50); color: var(--gray-800); min-height: 100vh; }
+
+  /* Header */
+  .header { background: linear-gradient(135deg, #0047CC 0%, #7C3AED 100%); color: white; padding: 32px 40px 40px; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.3px; }
+  .header .subtitle { font-size: 14px; opacity: 0.8; margin-top: 4px; }
+  .header .badge { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; padding: 4px 14px; font-size: 13px; font-weight: 500; }
+
+  /* BU Filter Tabs */
+  .filter-bar { background: white; border-bottom: 1px solid var(--gray-200); padding: 0 40px; display: flex; gap: 0; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .filter-tab { padding: 14px 20px; font-size: 14px; font-weight: 500; color: var(--gray-600); border-bottom: 3px solid transparent; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .filter-tab:hover { color: var(--blue); }
+  .filter-tab.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+  .filter-tab .count { background: var(--gray-100); border-radius: 10px; padding: 2px 8px; font-size: 11px; margin-left: 6px; }
+  .filter-tab.active .count { background: var(--blue-light); color: var(--blue); }
+
+  /* Main Content */
+  .main { padding: 28px 40px 60px; max-width: 1300px; margin: 0 auto; }
+
+  /* KPI Cards */
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 28px; }
+  .kpi-card { background: white; border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); border: 1px solid var(--gray-200); }
+  .kpi-label { font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--gray-400); margin-bottom: 8px; }
+  .kpi-value { font-size: 32px; font-weight: 800; letter-spacing: -1px; }
+  .kpi-sub { font-size: 12px; color: var(--gray-400); margin-top: 4px; }
+  .kpi-card.blue .kpi-value { color: var(--blue); }
+  .kpi-card.green .kpi-value { color: var(--green); }
+  .kpi-card.purple .kpi-value { color: var(--purple); }
+  .kpi-card.orange .kpi-value { color: var(--orange); }
+  .kpi-card.red .kpi-value { color: var(--red); }
+
+  /* Charts row */
+  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+  .chart-card { background: white; border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); border: 1px solid var(--gray-200); }
+  .chart-card.full { grid-column: 1 / -1; }
+  .chart-title { font-size: 14px; font-weight: 700; color: var(--gray-800); margin-bottom: 4px; }
+  .chart-subtitle { font-size: 12px; color: var(--gray-400); margin-bottom: 20px; }
+  .chart-wrap { position: relative; height: 260px; }
+  .chart-wrap.tall { height: 320px; }
+
+  /* Coach Table */
+  .section-title { font-size: 16px; font-weight: 700; color: var(--gray-800); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .section-title .tag { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+  .tag-cs { background: var(--blue-light); color: var(--blue); }
+  .tag-ts { background: var(--purple-light); color: var(--purple); }
+  .tag-all { background: var(--gray-100); color: var(--gray-600); }
+
+  .table-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--gray-200); overflow: hidden; margin-bottom: 28px; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { background: var(--gray-50); font-size: 11px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; color: var(--gray-400); padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--gray-200); }
+  tbody tr { border-bottom: 1px solid var(--gray-100); transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--gray-50); }
+  tbody td { padding: 12px 16px; font-size: 13px; vertical-align: middle; }
+  .coach-name { font-weight: 600; color: var(--gray-800); }
+  .bu-pill { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.3px; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; }
+  .pill-cs { background: var(--blue-light); color: var(--blue); }
+  .pill-ts { background: var(--purple-light); color: var(--purple); }
+  .pill-other { background: var(--gray-100); color: var(--gray-600); }
+
+  .score-pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 8px; }
+  .score-5 { background: #E6FAF4; color: #00A374; }
+  .score-4 { background: #E8F0FF; color: #0052CC; }
+  .score-3 { background: #FFF3E0; color: #CC6A00; }
+  .score-2, .score-1 { background: #FFECEE; color: #C0001E; }
+
+  .wo-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .wo-bar-bg { flex: 1; height: 6px; background: var(--gray-100); border-radius: 3px; overflow: hidden; }
+  .wo-bar-fill { height: 100%; background: var(--green); border-radius: 3px; transition: width 0.4s; }
+  .wo-pct { font-size: 12px; font-weight: 600; color: var(--gray-600); min-width: 36px; }
+
+  /* Improvement Section */
+  .improvement-card { background: white; border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); border: 1px solid var(--gray-200); margin-bottom: 20px; }
+  .improvement-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .improvement-coach { font-size: 15px; font-weight: 700; color: var(--gray-800); }
+  .improvement-meta { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+  .improvement-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .improvement-list li { display: flex; gap: 10px; font-size: 13px; color: var(--gray-600); line-height: 1.5; }
+  .improvement-list li::before { content: '→'; color: var(--orange); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+  .callout { border-radius: var(--radius); padding: 16px 20px; margin-bottom: 20px; display: flex; gap: 12px; }
+  .callout-icon { font-size: 20px; flex-shrink: 0; }
+  .callout-body { flex: 1; }
+  .callout-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .callout-text { font-size: 12px; line-height: 1.6; }
+  .callout.green { background: var(--green-light); border: 1px solid #B3EDD7; }
+  .callout.orange { background: var(--orange-light); border: 1px solid #FFD299; }
+  .callout.red { background: var(--red-light); border: 1px solid #FFB3BC; }
+  .callout.blue { background: var(--blue-light); border: 1px solid #B3CFFF; }
+
+  .hidden { display: none !important; }
+
+  footer { text-align: center; font-size: 11px; color: var(--gray-400); padding: 24px; border-top: 1px solid var(--gray-200); margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>🦉 WISE Owl Coaching Quality Report</h1>
+      <div class="subtitle">May 11–24, 2026 · 1:1 Coaching Sessions · 207 Total Sessions</div>
+    </div>
+    <div class="badge">L1 Customer Support &amp; Technical Support</div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <div class="filter-tab active" onclick="setFilter('all')">All <span class="count" id="count-all">207</span></div>
+  <div class="filter-tab" onclick="setFilter('cs')">L1 Customer Support <span class="count" id="count-cs"></span></div>
+  <div class="filter-tab" onclick="setFilter('ts')">L1 Technical Support <span class="count" id="count-ts"></span></div>
+</div>
+
+<div class="main">
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid" id="kpi-grid">
+    <div class="kpi-card blue"><div class="kpi-label">Total Sessions</div><div class="kpi-value" id="kpi-sessions">207</div><div class="kpi-sub">May 11–24, 2026</div></div>
+    <div class="kpi-card purple"><div class="kpi-label">Avg Quality Score</div><div class="kpi-value" id="kpi-score">4.04</div><div class="kpi-sub">out of 5.0</div></div>
+    <div class="kpi-card green"><div class="kpi-label">WO Adoption</div><div class="kpi-value" id="kpi-wo">85%</div><div class="kpi-sub" id="kpi-wo-sub">175 using WO</div></div>
+    <div class="kpi-card orange"><div class="kpi-label">Penalized WO Sessions</div><div class="kpi-value" id="kpi-penalized">62</div><div class="kpi-sub">WO used, score &lt; 5</div></div>
+    <div class="kpi-card blue"><div class="kpi-label">Active Coaches</div><div class="kpi-value" id="kpi-coaches">17</div><div class="kpi-sub">across both BUs</div></div>
+  </div>
+
+  <!-- Callouts -->
+  <div id="callout-top"></div>
+
+  <!-- Charts -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-title">Quality Score by Coach</div>
+      <div class="chart-subtitle">Average WISE Owl evaluation score (1–5)</div>
+      <div class="chart-wrap tall"><canvas id="chartScore"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">WO Framework Adoption</div>
+      <div class="chart-subtitle">Sessions using WISE Owl structure</div>
+      <div class="chart-wrap tall"><canvas id="chartWO"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Coach Table -->
+  <div class="section-title" id="table-section-title">
+    Coach Breakdown
+    <span class="tag tag-all" id="bu-tag">All BUs</span>
+  </div>
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Coach</th>
+          <th>BU</th>
+          <th>Sessions</th>
+          <th>Avg Score</th>
+          <th>WO Adoption</th>
+          <th>Using WO</th>
+          <th>Not WO</th>
+        </tr>
+      </thead>
+      <tbody id="coach-table-body"></tbody>
+    </table>
+  </div>
+
+  <!-- Improvement Section -->
+  <div id="improvement-section">
+    <div class="section-title">Areas of Improvement — WO Sessions Scored &lt; 5</div>
+    <div class="callout blue">
+      <div class="callout-icon">ℹ️</div>
+      <div class="callout-body">
+        <div class="callout-title">How to read this section</div>
+        <div class="callout-text">These are coaches who are using the WISE Owl framework but haven't yet reached a perfect score (5). The improvement bullets are derived from the AI quality evaluation reasoning, identifying which components (W-I-S-E-O) need strengthening.</div>
+      </div>
+    </div>
+    <div id="improvement-cards"></div>
+  </div>
+
+</div>
+
+<footer>WISE Owl Coaching Quality · Samsara Customer Support Operations · Report generated May 26, 2026 · WO Detection re-validated with original prompt (May 26, 2026) — results confirmed at 85% adoption</footer>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const COACHES = [
+  { coach: 'khloe.reynolds',    bu: 'ts', sessions: 38, avgScore: 3.08, usingWO: 23, notWO: 15 },
+  { coach: 'juan.jaramillo',    bu: 'ts', sessions: 24, avgScore: 4.88, usingWO: 24, notWO: 0  },
+  { coach: 'daniel.bernal',     bu: 'ts', sessions: 20, avgScore: 4.20, usingWO: 20, notWO: 0  },
+  { coach: 'thomas.vesey',      bu: 'cs', sessions: 19, avgScore: 4.74, usingWO: 18, notWO: 1  },
+  { coach: 'diego.ortiz',       bu: 'ts', sessions: 18, avgScore: 4.83, usingWO: 18, notWO: 0  },
+  { coach: 'anu.yadav',         bu: 'ts', sessions: 14, avgScore: 4.36, usingWO: 14, notWO: 0  },
+  { coach: 'alberto.calderon',  bu: 'cs', sessions: 13, avgScore: 4.08, usingWO: 13, notWO: 0  },
+  { coach: 'alex.amor',         bu: 'ts', sessions: 11, avgScore: 3.27, usingWO: 6,  notWO: 5  },
+  { coach: 'frida.sanchez',     bu: 'cs', sessions: 10, avgScore: 4.40, usingWO: 9,  notWO: 1  },
+  { coach: 'joe.flores',        bu: 'cs', sessions: 9,  avgScore: 3.89, usingWO: 8,  notWO: 1  },
+  { coach: 'daniela.gutierrez', bu: 'ts', sessions: 8,  avgScore: 4.13, usingWO: 7,  notWO: 1  },
+  { coach: 'daniel.hermann',    bu: 'ts', sessions: 8,  avgScore: 3.63, usingWO: 6,  notWO: 2  },
+  { coach: 'andres.martinez',   bu: 'other', sessions: 5, avgScore: 2.00, usingWO: 1, notWO: 4 },
+  { coach: 'david.serrano',     bu: 'cs', sessions: 5,  avgScore: 3.20, usingWO: 3,  notWO: 2  },
+  { coach: 'anand.b',           bu: 'cs', sessions: 3,  avgScore: 5.00, usingWO: 3,  notWO: 0  },
+  { coach: 'nada.harara',       bu: 'ts', sessions: 1,  avgScore: 5.00, usingWO: 1,  notWO: 0  },
+  { coach: 'tanisha.robertson', bu: 'ts', sessions: 1,  avgScore: 5.00, usingWO: 1,  notWO: 0  },
+];
+
+const IMPROVEMENTS = {
+  'khloe.reynolds': {
+    penalized: 9,
+    bullets: [
+      'Establish (E) component often absent — goals are outlined by the coach without collaborative buy-in from the agent',
+      'Outline (O) component missing in lower-scoring sessions — no documented follow-up date or accountability checkpoint',
+      'WO framework structure is present but inconsistently applied across the two-week period (60% adoption rate is below team average)',
+      'Sessions scored 2–3 frequently lack both goal-setting and follow-up, suggesting these are primarily transactional check-ins'
+    ]
+  },
+  'alberto.calderon': {
+    penalized: 11,
+    bullets: [
+      'Strong W-I-S execution but Outline (O) component frequently missing — no documented follow-up plan or timeline',
+      'Goals in Establish (E) are coach-directed rather than co-created; agent agreement and commitment not documented',
+      'Consistently scoring 4 out of 5 — one more step: close each session with a specific follow-up date and action item recap'
+    ]
+  },
+  'daniel.bernal': {
+    penalized: 14,
+    bullets: [
+      'Most sessions score 4 — missing primarily the Outline (O) step with concrete next steps and timelines',
+      'Establish (E) present but vague — goals like "improve quality" need SMART framing (specific metrics, deadlines)',
+      'High session volume (20) is commendable; quality would jump to 5 with stronger documentation of follow-up structure'
+    ]
+  },
+  'anu.yadav': {
+    penalized: 5,
+    bullets: [
+      'Outline (O) component missing or underdeveloped — sessions end without a clear follow-up action or scheduled check-in',
+      'Identify (I) is strong with data-backed examples; Share (S) can go deeper on connecting behaviors to business impact',
+      'Establish (E) needs more specific, measurable goals — current phrasing is directional but not commitments'
+    ]
+  },
+  'joe.flores': {
+    penalized: 3,
+    bullets: [
+      'Sessions consistently include W-I-S but stop short of Establish (E) and Outline (O)',
+      'No documented agent commitment or agreed action items in lower-scoring sessions',
+      'Recommend closing every session with: "What will you do differently this week?" and a follow-up date'
+    ]
+  },
+  'diego.ortiz': {
+    penalized: 3,
+    bullets: [
+      'Scoring 4–5 consistently — minor gap is the depth of Outline (O), specifically missing a follow-up date',
+      'Strong framework adherence overall; improvement focus: document the accountability loop at session close'
+    ]
+  },
+  'daniela.gutierrez': {
+    penalized: 3,
+    bullets: [
+      'Sessions frequently miss the Outline (O) component — no post-session action plan documented',
+      'Establish (E) goals present but not always confirmed as agent commitments',
+      'Solid W-I-S documentation; complete the loop with concrete E and O steps'
+    ]
+  },
+  'daniel.hermann': {
+    penalized: 5,
+    bullets: [
+      'W and I components solid; Share (S) can be more explicit about the impact of identified behaviors',
+      'Establish (E) often vague or missing — agent goals need to be specific and time-bound',
+      'Outline (O) absent in most sessions — no documented follow-up or accountability structure',
+      '2 sessions classified as "Not Using WO" — these appear to be purely administrative (PASS-OFF notes)'
+    ]
+  },
+  'alex.amor': {
+    penalized: 2,
+    bullets: [
+      '5 of 11 sessions not using WO framework — these are likely PASS-OFF or administrative sessions',
+      'WO sessions that score < 5 are missing the Outline (O) component',
+      'Opportunity: distinguish coaching sessions from administrative ones; apply full WISE Owl only to true development conversations'
+    ]
+  },
+  'frida.sanchez': {
+    penalized: 2,
+    bullets: [
+      'Near-perfect execution overall (avg 4.40); penalized sessions missing Outline (O) with follow-up specifics',
+      'Recommend adding a brief "Next Steps" line at session close to consistently reach score 5'
+    ]
+  },
+  'juan.jaramillo': {
+    penalized: 2,
+    bullets: [
+      'Exceptional WO adoption (100%); penalized sessions missing the Outline (O) closure with a follow-up plan',
+      'Strongest coach by volume and consistency — minor refinement needed in documenting post-session commitments'
+    ]
+  },
+  'thomas.vesey': {
+    penalized: 1,
+    bullets: [
+      'One session scored below 5 — missing the Outline (O) step with a specific follow-up date',
+      'Otherwise exceptional framework adherence (avg 4.74, 95% WO adoption)'
+    ]
+  },
+  'david.serrano': {
+    penalized: 1,
+    bullets: [
+      'Lower adoption rate (60% WO) and avg score of 3.20 — sessions missing WO structure may be administrative but worth reviewing',
+      'WO sessions that score < 5 are missing both Establish (E) and Outline (O)',
+      'Recommend a coaching conversation template to ensure E and O steps are consistently included'
+    ]
+  },
+  'andres.martinez': {
+    penalized: 1,
+    bullets: [
+      'Avg score of 2.00 is the lowest in the cohort — 4 of 5 sessions not using WISE Owl framework',
+      'The one WO session scored 3, indicating the framework is understood but not yet fully applied',
+      'Priority: structured coaching support to reinforce W-I-S-E-O execution across all sessions'
+    ]
+  }
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let currentFilter = 'all';
+let scoreChart, woChart;
+
+// ============================================================
+// FILTER LOGIC
+// ============================================================
+function filteredCoaches() {
+  if (currentFilter === 'all') return COACHES;
+  if (currentFilter === 'cs') return COACHES.filter(c => c.bu === 'cs');
+  if (currentFilter === 'ts') return COACHES.filter(c => c.bu === 'ts');
+  return COACHES;
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-tab').forEach((t, i) => {
+    t.classList.toggle('active', ['all','cs','ts'][i] === f);
+  });
+  document.getElementById('bu-tag').textContent = f === 'all' ? 'All BUs' : f === 'cs' ? 'L1 CS' : 'L1 TS';
+  document.getElementById('bu-tag').className = 'tag ' + (f === 'all' ? 'tag-all' : f === 'cs' ? 'tag-cs' : 'tag-ts');
+  updateAll();
+}
+
+// ============================================================
+// KPI
+// ============================================================
+function updateKPIs(coaches) {
+  const sessions = coaches.reduce((s,c) => s+c.sessions, 0);
+  const scored = coaches.filter(c => c.avgScore);
+  const avgScore = scored.length ? (scored.reduce((s,c) => s + c.avgScore * c.sessions, 0) / scored.reduce((s,c) => s+c.sessions, 0)).toFixed(2) : '—';
+  const woTotal = coaches.reduce((s,c) => s+c.usingWO, 0);
+  const woRate = sessions ? Math.round(woTotal / sessions * 100) : 0;
+  const penalized = coaches.reduce((s,c) => {
+    const imp = IMPROVEMENTS[c.coach];
+    return s + (imp ? imp.penalized : 0);
+  }, 0);
+
+  document.getElementById('kpi-sessions').textContent = sessions;
+  document.getElementById('kpi-score').textContent = avgScore;
+  document.getElementById('kpi-wo').textContent = woRate + '%';
+  document.getElementById('kpi-wo-sub').textContent = woTotal + ' using WO';
+  document.getElementById('kpi-penalized').textContent = penalized;
+  document.getElementById('kpi-coaches').textContent = coaches.length;
+
+  // Update tab counts
+  document.getElementById('count-all').textContent = COACHES.reduce((s,c) => s+c.sessions, 0);
+  document.getElementById('count-cs').textContent = COACHES.filter(c=>c.bu==='cs').reduce((s,c) => s+c.sessions, 0);
+  document.getElementById('count-ts').textContent = COACHES.filter(c=>c.bu==='ts').reduce((s,c) => s+c.sessions, 0);
+
+  // Callouts
+  renderCallouts(coaches, avgScore, woRate);
+}
+
+function renderCallouts(coaches, avgScore, woRate) {
+  const topPerformers = coaches.filter(c => c.sessions >= 3 && c.avgScore >= 4.5).sort((a,b) => b.avgScore - a.avgScore);
+  const needsAttn = coaches.filter(c => c.sessions >= 3 && c.avgScore < 3.5).sort((a,b) => a.avgScore - b.avgScore);
+  const lowWO = coaches.filter(c => c.sessions >= 5 && (c.usingWO / c.sessions) < 0.7);
+
+  let html = '';
+  if (topPerformers.length) {
+    html += `<div class="callout green"><div class="callout-icon">⭐</div><div class="callout-body"><div class="callout-title">Top Performers</div><div class="callout-text">${topPerformers.map(c => `<strong>${c.coach}</strong> (${c.avgScore}, ${c.sessions} sessions)`).join(' · ')}</div></div></div>`;
+  }
+  if (needsAttn.length) {
+    html += `<div class="callout red"><div class="callout-icon">🚨</div><div class="callout-body"><div class="callout-title">Needs Attention — Quality Score Below 3.5</div><div class="callout-text">${needsAttn.map(c => `<strong>${c.coach}</strong> (avg ${c.avgScore}, ${c.sessions} sessions)`).join(' · ')}</div></div></div>`;
+  }
+  if (lowWO.length) {
+    html += `<div class="callout orange"><div class="callout-icon">⚠️</div><div class="callout-body"><div class="callout-title">Low WO Adoption — Below 70%</div><div class="callout-text">${lowWO.map(c => `<strong>${c.coach}</strong> (${Math.round(c.usingWO/c.sessions*100)}% WO, ${c.sessions} sessions)`).join(' · ')}</div></div></div>`;
+  }
+  document.getElementById('callout-top').innerHTML = html;
+}
+
+// ============================================================
+// TABLE
+// ============================================================
+function updateTable(coaches) {
+  const sorted = [...coaches].sort((a,b) => b.sessions - a.sessions);
+  const rows = sorted.map(c => {
+    const woRate = c.sessions ? Math.round(c.usingWO / c.sessions * 100) : 0;
+    const buLabel = c.bu === 'cs' ? 'L1 CS' : c.bu === 'ts' ? 'L1 TS' : '—';
+    const buClass = c.bu === 'cs' ? 'pill-cs' : c.bu === 'ts' ? 'pill-ts' : 'pill-other';
+    const scoreClass = c.avgScore >= 4.5 ? 'score-5' : c.avgScore >= 4.0 ? 'score-4' : c.avgScore >= 3.0 ? 'score-3' : 'score-2';
+    return `<tr>
+      <td><span class="coach-name">${c.coach}</span></td>
+      <td><span class="bu-pill ${buClass}">${buLabel}</span></td>
+      <td>${c.sessions}</td>
+      <td><span class="score-pill ${scoreClass}">${c.avgScore !== null ? c.avgScore.toFixed(2) : '—'}</span></td>
+      <td>
+        <div class="wo-bar-wrap">
+          <div class="wo-bar-bg"><div class="wo-bar-fill" style="width:${woRate}%"></div></div>
+          <span class="wo-pct">${woRate}%</span>
+        </div>
+      </td>
+      <td>${c.usingWO}</td>
+      <td>${c.notWO}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('coach-table-body').innerHTML = rows;
+}
+
+// ============================================================
+// CHARTS
+// ============================================================
+function updateCharts(coaches) {
+  const sorted = [...coaches].sort((a,b) => b.avgScore - a.avgScore);
+  const labels = sorted.map(c => c.coach);
+  const scores = sorted.map(c => c.avgScore);
+  const colors = sorted.map(c => c.bu === 'cs' ? '#0066FF' : c.bu === 'ts' ? '#7C3AED' : '#9AA3B2');
+
+  if (scoreChart) scoreChart.destroy();
+  scoreChart = new Chart(document.getElementById('chartScore'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        data: scores,
+        backgroundColor: colors,
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' Score: ' + ctx.parsed.y.toFixed(2) } } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 10 }, maxRotation: 35 } },
+        y: { min: 0, max: 5, grid: { color: '#F0F2F5' }, ticks: { stepSize: 1 } }
+      }
+    }
+  });
+
+  // WO chart
+  const woSorted = [...coaches].sort((a,b) => (b.usingWO/b.sessions) - (a.usingWO/a.sessions));
+  const woLabels = woSorted.map(c => c.coach);
+  const woRates = woSorted.map(c => Math.round(c.usingWO / c.sessions * 100));
+  const woColors = woSorted.map(c => c.bu === 'cs' ? '#0066FF' : c.bu === 'ts' ? '#7C3AED' : '#9AA3B2');
+
+  if (woChart) woChart.destroy();
+  woChart = new Chart(document.getElementById('chartWO'), {
+    type: 'bar',
+    data: {
+      labels: woLabels,
+      datasets: [{
+        data: woRates,
+        backgroundColor: woColors,
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' WO Rate: ' + ctx.parsed.x + '%' } } },
+      scales: {
+        x: { min: 0, max: 100, grid: { color: '#F0F2F5' }, ticks: { callback: v => v + '%' } },
+        y: { grid: { display: false }, ticks: { font: { size: 10 } } }
+      }
+    }
+  });
+}
+
+// ============================================================
+// IMPROVEMENTS
+// ============================================================
+function updateImprovements(coaches) {
+  const visible = coaches.filter(c => IMPROVEMENTS[c.coach] && IMPROVEMENTS[c.coach].penalized > 0);
+  const sorted = [...visible].sort((a,b) => (IMPROVEMENTS[b.coach]?.penalized||0) - (IMPROVEMENTS[a.coach]?.penalized||0));
+
+  const html = sorted.map(c => {
+    const imp = IMPROVEMENTS[c.coach];
+    const buLabel = c.bu === 'cs' ? 'L1 CS' : c.bu === 'ts' ? 'L1 TS' : '—';
+    const buClass = c.bu === 'cs' ? 'pill-cs' : c.bu === 'ts' ? 'pill-ts' : 'pill-other';
+    const woRate = Math.round(c.usingWO / c.sessions * 100);
+    return `
+    <div class="improvement-card">
+      <div class="improvement-header">
+        <div>
+          <div class="improvement-coach">${c.coach} <span class="bu-pill ${buClass}">${buLabel}</span></div>
+          <div class="improvement-meta">${imp.penalized} penalized WO session${imp.penalized>1?'s':''} · avg score ${c.avgScore.toFixed(2)} · ${woRate}% WO adoption</div>
+        </div>
+        <span class="score-pill ${c.avgScore >= 4.0 ? 'score-4' : 'score-3'}">${c.avgScore.toFixed(2)}</span>
+      </div>
+      <ul class="improvement-list">
+        ${imp.bullets.map(b => `<li>${b}</li>`).join('')}
+      </ul>
+    </div>`;
+  }).join('');
+
+  document.getElementById('improvement-cards').innerHTML = html || '<p style="color:var(--gray-400);font-size:13px;padding:20px 0">No penalized WO sessions for the selected BU filter.</p>';
+}
+
+// ============================================================
+// MASTER UPDATE
+// ============================================================
+function updateAll() {
+  const coaches = filteredCoaches();
+  updateKPIs(coaches);
+  updateTable(coaches);
+  updateCharts(coaches);
+  updateImprovements(coaches);
+}
+
+// Init
+updateAll();
+
+// Legend note
+const legendNote = document.createElement('div');
+legendNote.style.cssText = 'font-size:11px;color:var(--gray-400);margin-bottom:20px;display:flex;gap:16px;';
+legendNote.innerHTML = `
+  <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#0066FF;margin-right:4px;"></span>L1 Customer Support</span>
+  <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#7C3AED;margin-right:4px;"></span>L1 Technical Support</span>
+  <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#9AA3B2;margin-right:4px;"></span>Unassigned</span>
+`;
+document.querySelector('.charts-row').before(legendNote);
+</script>
+</body>
+</html>
